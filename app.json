@@ -1,0 +1,80 @@
+{
+  "expo": {
+    "name": "AK MARKET",
+    "slug": "ak-market",
+    "version": "1.0.0",
+    "scheme": "akmarket",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#04060B",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "backgroundColor": "#04060B",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.akmarket.mobile",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "AK MARKET uses your location to show distance to nearby shops and place you on the city map.",
+        "NSPhotoLibraryUsageDescription": "AK MARKET needs photo access so sellers can attach shop and product images."
+      }
+    },
+    "android": {
+      "package": "app.akmarket.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#04060B",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "POST_NOTIFICATIONS"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-image",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "AK MARKET uses your location to show distance to nearby shops and place you on the city map."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "AK MARKET needs photo access so sellers can attach shop and product images."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#2E7BFF"
+        }
+      ],
+      "expo-audio",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#04060B",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 220,
+          "resizeMode": "contain"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

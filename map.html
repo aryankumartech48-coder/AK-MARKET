@@ -1,0 +1,347 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Odisha 3D Interactive Map</title>
+
+  <link
+    href="https://unpkg.com/maplibre-gl@6.23.1/dist/maplibre-gl.css"
+    rel="stylesheet"
+  />
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+    }
+
+    header {
+      background: #173b57;
+      color: white;
+      padding: 18px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px;
+      background: white;
+    }
+
+    select, button {
+      padding: 11px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    button {
+      background: #1769aa;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #104d80;
+    }
+
+    #map {
+      width: 100%;
+      height: 75vh;
+      min-height: 450px;
+    }
+
+    footer {
+      padding: 12px;
+      text-align: center;
+      font-size: 12px;
+      color: #555;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>Odisha 3D Map</h1>
+    <p>Explore cities, buildings, roads and landmarks</p>
+  </header>
+
+  <div class="toolbar">
+
+    <select id="places">
+      <option value="">Select a location</option>
+      <option value="85.8245,20.2961">Bhubaneswar</option>
+      <option value="85.8312,19.8135">Puri</option>
+      <option value="86.0945,19.8876">Konark</option>
+      <option value="84.7941,19.3149">Brahmapur</option>
+      <option value="85.3000,19.7000">Chilika Lake</option>
+    </select>
+
+    <button id="locate">My Location</button>
+
+    <button id="tilt">3D View</button>
+
+  </div>
+
+  <div id="map"></div>
+
+  <footer>
+    Map data © OpenStreetMap contributors |
+    Map tiles © OpenFreeMap |
+    Powered by MapLibre
+  </footer>
+
+  <script type="module">
+    import * as maplibregl from
+      "https://unpkg.com/maplibre-gl@6.23.1/dist/maplibre-gl.mjs";
+
+    const map = new maplibregl.Map({
+      container: "map",
+
+      style:
+        "https://tiles.openfreemap.org/styles/liberty",
+
+      center: [85.8, 20.2],
+
+      zoom: 6.5,
+
+      pitch: 55,
+
+      bearing: -15,
+
+      maxPitch: 85,
+
+      canvasContextAttributes: {
+        antialias: true
+      }
+    });
+
+    map.addControl(
+      new maplibregl.NavigationControl({
+        visualizePitch: true
+      }),
+      "top-right"
+    );
+
+    map.addControl(
+      new maplibregl.FullscreenControl(),
+      "top-right"
+    );
+
+    map.addControl(
+      new maplibregl.ScaleControl({
+        unit: "metric"
+      }),
+      "bottom-left"
+    );
+
+    // Odisha landmark locations
+    const landmarks = [
+      {
+        name: "Bhubaneswar",
+        coordinates: [85.8245, 20.2961]
+      },
+      {
+        name: "Puri",
+        coordinates: [85.8312, 19.8135]
+      },
+      {
+        name: "Konark Sun Temple",
+        coordinates: [86.0945, 19.8876]
+      },
+      {
+        name: "Brahmapur",
+        coordinates: [84.7941, 19.3149]
+      },
+      {
+        name: "Chilika Lake",
+        coordinates: [85.3, 19.7]
+      }
+    ];
+
+    // Add landmark markers
+    landmarks.forEach(place => {
+      new maplibregl.Marker({
+        color: "#e34b36"
+      })
+        .setLngLat(place.coordinates)
+        .setPopup(
+          new maplibregl.Popup().setText(place.name)
+        )
+        .addTo(map);
+    });
+
+    // Add 3D buildings
+    map.on("load", () => {
+
+      map.addSource("openfreemap-buildings", {
+        type: "vector",
+        url: "https://tiles.openfreemap.org/planet"
+      });
+
+      const layers = map.getStyle().layers;
+
+      const labelLayer = layers.find(layer =>
+        layer.type === "symbol" &&
+        layer.layout &&
+        layer.layout["text-field"]
+      );
+
+      map.addLayer(
+        {
+          id: "odisha-3d-buildings",
+
+          source: "openfreemap-buildings",
+
+          "source-layer": "building",
+
+          type: "fill-extrusion",
+
+          minzoom: 14,
+
+          filter: [
+            "!=",
+            ["get", "hide_3d"],
+            true
+          ],
+
+          paint: {
+            "fill-extrusion-color": "#b8c5d0",
+
+            "fill-extrusion-height": [
+              "interpolate",
+              ["linear"],
+              ["zoom"],
+              14, 0,
+              15,
+              [
+                "coalesce",
+                ["get", "render_height"],
+                ["get", "height"],
+                0
+              ]
+            ],
+
+            "fill-extrusion-base": [
+              "coalesce",
+              ["get", "render_min_height"],
+              0
+            ],
+
+            "fill-extrusion-opacity": 0.85
+          }
+        },
+
+        labelLayer ? labelLayer.id : undefined
+      );
+
+    });
+
+    // Select a location
+    document.getElementById("places")
+      .addEventListener("change", event => {
+
+        if (!event.target.value) return;
+
+        const coordinates = event.target.value
+          .split(",")
+          .map(Number);
+
+        map.flyTo({
+          center: coordinates,
+          zoom: 15,
+          pitch: 65,
+          speed: 0.8
+        });
+
+      });
+
+    // Current location
+    document.getElementById("locate")
+      .addEventListener("click", () => {
+
+        if (!navigator.geolocation) {
+          alert("Location is not supported by this browser.");
+          return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+          position => {
+
+            const coordinates = [
+              position.coords.longitude,
+              position.coords.latitude
+            ];
+
+            map.flyTo({
+              center: coordinates,
+              zoom: 16,
+              pitch: 65
+            });
+
+            new maplibregl.Marker({
+              color: "#1677ff"
+            })
+              .setLngLat(coordinates)
+              .setPopup("Your current location")
+              .addTo(map);
+
+          },
+
+          () => {
+            alert("Location permission was not granted.");
+          }
+        );
+
+      });
+
+    // Change 3D camera view
+    let is3D = true;
+
+    document.getElementById("tilt")
+      .addEventListener("click", () => {
+
+        is3D = !is3D;
+
+        map.easeTo({
+          pitch: is3D ? 65 : 0,
+          duration: 1000
+        });
+
+        document.getElementById("tilt").textContent =
+          is3D ? "3D View" : "2D View";
+
+      });
+
+    // Click anywhere to see coordinates
+    map.on("click", event => {
+      console.log(
+        "Selected coordinates:",
+        event.lngLat
+      );
+    });
+
+  </script>
+
+</body>
+</html>
